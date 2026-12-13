@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Lingua — Language Translator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f5f7fb;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 20px;
+      background:
+        radial-gradient(ellipse at 85% 0%, #e7eaff 0, transparent 34rem),
+        #f5f7fb;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button, select { cursor: pointer; }
+
+    .shell { width: min(940px, 100%); margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 36px; }
+    .brand-mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border-radius: 14px;
+      color: white;
+      background: linear-gradient(145deg, #6558e8, #4538c5);
+      box-shadow: 0 8px 18px #5044c533;
+      font-size: 21px;
+      font-weight: 750;
+    }
+    .brand-name { margin: 0; font-size: 19px; letter-spacing: -.04em; }
+    .brand-tagline { margin: 3px 0 0; color: #788198; font-size: 12px; }
+
+    .intro { margin-bottom: 24px; }
+    .intro h1 { margin: 0 0 8px; font-size: clamp(29px, 5vw, 40px); letter-spacing: -.055em; }
+    .intro p { margin: 0; color: #69738a; font-size: 15px; }
+
+    .translator {
+      padding: 22px;
+      border: 1px solid #e6e9f1;
+      border-radius: 22px;
+      background: #fff;
+      box-shadow: 0 18px 55px #25325b0d;
+    }
+
+    .language-row { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 12px; margin-bottom: 14px; }
+    .language-box {
+      min-width: 0;
+      height: 48px;
+      padding: 0 14px;
+      border: 1px solid #e4e7ef;
+      border-radius: 12px;
+      color: #263149;
+      background: #fff;
+      outline: none;
+    }
+    .language-box:focus, .endpoint-input:focus, .key-input:focus, textarea:focus {
+      border-color: #766bf0;
+      box-shadow: 0 0 0 3px #766bf01c;
+    }
+    .swap-button {
+      display: grid;
+      place-items: center;
+      border: 1px solid #e4e7ef;
+      border-radius: 12px;
+      color: #5d6680;
+      background: #fff;
+      font-size: 19px;
+      transition: background .15s, color .15s;
+    }
+    .swap-button:hover { color: #5145d2; background: #f5f4ff; }
+
+    .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .panel {
+      display: flex;
+      min-height: 242px;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #e4e7ef;
+      border-radius: 15px;
+    }
+    .panel textarea {
+      width: 100%;
+      min-height: 194px;
+      flex: 1;
+      resize: vertical;
+      padding: 17px;
+      border: 0;
+      outline: none;
+      color: #202a40;
+      background: transparent;
+      line-height: 1.65;
+    }
+    .panel textarea:focus { box-shadow: inset 0 0 0 1px #766bf0; }
+    .panel textarea::placeholder { color: #a0a8b8; }
+    .panel-footer {
+      display: flex;
+      min-height: 43px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 13px;
+      border-top: 1px solid #eff0f5;
+      color: #8991a3;
+      font-size: 12px;
+    }
+    .result { background: #fafaff; }
+    .result textarea { color: #343c58; }
+    .copy-button {
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 6px;
+      color: #5e56c8;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .copy-button:hover { background: #efedff; }
+
+    .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+    .status { min-height: 20px; color: #707a90; font-size: 13px; }
+    .status.error { color: #b42335; }
+    .translate-button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 11px;
+      color: white;
+      background: #574bd8;
+      box-shadow: 0 7px 15px #574bd829;
+      font-weight: 650;
+      transition: background .15s, transform .15s;
+    }
+    .translate-button:hover:not(:disabled) { background: #463bc2; transform: translateY(-1px); }
+    .translate-button:disabled { cursor: wait; opacity: .7; }
+
+    details {
+      margin-top: 16px;
+      padding: 0 2px;
+      color: #68728a;
+      font-size: 13px;
+    }
+    summary { width: fit-content; color: #5c6480; cursor: pointer; font-weight: 600; }
+    .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; padding-top: 14px; }
+    .field label { display: block; margin-bottom: 6px; color: #505a72; font-size: 12px; font-weight: 650; }
+    .endpoint-input, .key-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 11px;
+      border: 1px solid #e4e7ef;
+      border-radius: 9px;
+      color: #263149;
+      outline: none;
+    }
+    .privacy-note { grid-column: 1 / -1; margin: 0; color: #7e879b; font-size: 12px; line-height: 1.5; }
+    .privacy-note code { color: #5b557b; }
+
+    @media (max-width: 620px) {
+      body { padding: 28px 14px; }
+      .brand { margin-bottom: 28px; }
+      .translator { padding: 14px; border-radius: 17px; }
+      .language-row { grid-template-columns: 1fr 42px 1fr; gap: 8px; }
+      .language-box { padding: 0 9px; font-size: 13px; }
+      .panels { grid-template-columns: 1fr; gap: 10px; }
+      .panel { min-height: 195px; }
+      .panel textarea { min-height: 150px; }
+      .settings { grid-template-columns: 1fr; }
+      .privacy-note { grid-column: auto; }
+      .actions { align-items: flex-start; flex-direction: column; }
+      .translate-button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand" aria-label="Lingua Translator">
+      <div class="brand-mark" aria-hidden="true">文</div>
+      <div>
+        <p class="brand-name">lingua</p>
+        <p class="brand-tagline">Words bring us closer</p>
+      </div>
+    </header>
+
+    <section class="intro">
+      <h1>Translate with ease.</h1>
+      <p>Choose your languages, enter a phrase, and let the conversation flow.</p>
+    </section>
+
+    <section class="translator" aria-label="Language translator">
+      <div class="language-row">
+        <select class="language-box" id="source-language" aria-label="Translate from">
+        </select>
+        <button class="swap-button" id="swap-languages" type="button" aria-label="Swap languages" title="Swap languages">⇄</button>
+        <select class="language-box" id="target-language" aria-label="Translate to"></select>
+      </div>
+
+      <div class="panels">
+        <div class="panel">
+          <textarea id="source-text" maxlength="500" placeholder="Type or paste text here…" aria-label="Text to translate"></textarea>
+          <div class="panel-footer">
+            <span id="char-count">0 / 500 characters</span>
+            <button class="copy-button" id="clear-text" type="button">Clear</button>
+          </div>
+        </div>
+        <div class="panel result">
+          <textarea id="translated-text" readonly placeholder="Your translation will appear here…" aria-label="Translated text"></textarea>
+          <div class="panel-footer">
+            <span id="result-language">Translation</span>
+            <button class="copy-button" id="copy-result" type="button">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="status" id="status" role="status" aria-live="polite">Free public translation is ready. 5,000 characters per day.</div>
+        <button class="translate-button" id="translate-button" type="button">
+          <span aria-hidden="true">✦</span>
+          <span id="button-label">Translate</span>
+        </button>
+      </div>
+
+      <details open>
+        <summary>About this free translator</summary>
+        <div class="settings">
+          <p class="privacy-note">This uses the free public <a href="https://mymemory.translated.net/doc/spec.php" target="_blank" rel="noopener noreferrer">MyMemory translation API</a> without an API key. Your text is sent to MyMemory only when you select Translate. Requests are limited to 500 bytes each and 5,000 characters per day. Avoid sending sensitive text. See the <a href="https://mymemory.translated.net/terms-and-conditions" target="_blank" rel="noopener noreferrer">service terms</a>.</p>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const languages = [
+      ["ar", "Arabic"], ["az", "Azerbaijani"], ["zh", "Chinese"], ["cs", "Czech"],
+      ["da", "Danish"], ["nl", "Dutch"], ["en", "English"], ["fi", "Finnish"],
+      ["fr", "French"], ["de", "German"], ["el", "Greek"], ["he", "Hebrew"],
+      ["hi", "Hindi"], ["hu", "Hungarian"], ["id", "Indonesian"], ["ga", "Irish"],
+      ["it", "Italian"], ["ja", "Japanese"], ["ko", "Korean"], ["fa", "Persian"],
+      ["pl", "Polish"], ["pt", "Portuguese"], ["ru", "Russian"], ["sk", "Slovak"],
+      ["es", "Spanish"], ["sv", "Swedish"], ["th", "Thai"], ["tr", "Turkish"],
+      ["uk", "Ukrainian"], ["vi", "Vietnamese"]
+    ];
+
+    const sourceLanguage = document.querySelector("#source-language");
+    const targetLanguage = document.querySelector("#target-language");
+    const sourceText = document.querySelector("#source-text");
+    const translatedText = document.querySelector("#translated-text");
+    const status = document.querySelector("#status");
+    const translateButton = document.querySelector("#translate-button");
+    const buttonLabel = document.querySelector("#button-label");
+
+    for (const [code, name] of languages) {
+      const sourceOption = new Option(name, code);
+      const targetOption = new Option(name, code);
+      sourceLanguage.add(sourceOption);
+      targetLanguage.add(targetOption);
+    }
+    sourceLanguage.value = "en";
+    targetLanguage.value = "es";
+
+    function setStatus(message, isError) {
+      status.textContent = message;
+      status.classList.toggle("error", Boolean(isError));
+    }
+
+    async function translate() {
+      const text = sourceText.value.trim();
+      if (!text) {
+        setStatus("Enter some text to translate.", true);
+        sourceText.focus();
+        return;
+      }
+
+      if (new TextEncoder().encode(text).length > 500) {
+        setStatus("Text exceeds MyMemory's 500-byte per-request limit. Shorten it and try again.", true);
+        return;
+      }
+
+      translateButton.disabled = true;
+      buttonLabel.textContent = "Translating…";
+      setStatus("Translating…", false);
+      translatedText.value = "";
+
+      try {
+        const url = new URL("https://api.mymemory.translated.net/get");
+        url.searchParams.set("q", text);
+        url.searchParams.set("langpair", `${sourceLanguage.value}|${targetLanguage.value}`);
+        const response = await fetch(url);
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(`Translation service returned HTTP ${response.status}.`);
+        }
+        if (data && data.quotaFinished) {
+          throw new Error("The free daily translation limit has been reached. Try again tomorrow.");
+        }
+        if (!data || data.responseStatus !== 200) {
+          throw new Error(data?.responseDetails || `MyMemory returned status ${data?.responseStatus ?? "unknown"}.`);
+        }
+        if (typeof data.responseData?.translatedText !== "string") {
+          throw new Error("MyMemory's response did not contain translated text.");
+        }
+        translatedText.value = data.responseData.translatedText;
+        const targetName = languages.find(([code]) => code === targetLanguage.value)[1];
+        document.querySelector("#result-language").textContent = targetName;
+        setStatus("Translation complete.", false);
+      } catch (error) {
+        setStatus(error instanceof TypeError
+          ? "Could not reach MyMemory. Check your connection or try again later."
+          : error.message, true);
+      } finally {
+        translateButton.disabled = false;
+        buttonLabel.textContent = "Translate";
+      }
+    }
+
+    sourceText.addEventListener("input", () => {
+      document.querySelector("#char-count").textContent = `${sourceText.value.length} / 500 characters`;
+    });
+    translateButton.addEventListener("click", translate);
+    sourceText.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") translate();
+    });
+    document.querySelector("#swap-languages").addEventListener("click", () => {
+      const previousSource = sourceLanguage.value;
+      sourceLanguage.value = targetLanguage.value;
+      targetLanguage.value = previousSource;
+      const previousText = sourceText.value;
+      sourceText.value = translatedText.value;
+      translatedText.value = previousText;
+      document.querySelector("#char-count").textContent = `${sourceText.value.length} / 500 characters`;
+    });
+    document.querySelector("#clear-text").addEventListener("click", () => {
+      sourceText.value = "";
+      translatedText.value = "";
+      document.querySelector("#char-count").textContent = "0 / 500 characters";
+      setStatus("Ready to translate.", false);
+      sourceText.focus();
+    });
+    document.querySelector("#copy-result").addEventListener("click", async () => {
+      if (!translatedText.value) {
+        setStatus("There is no translation to copy yet.", true);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(translatedText.value);
+        setStatus("Translation copied to clipboard.", false);
+      } catch {
+        translatedText.focus();
+        translatedText.select();
+        setStatus("Select the text and copy it with Ctrl+C.", true);
+      }
+    });
+  </script>
+</body>
+</html>
